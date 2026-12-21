@@ -1,4 +1,4 @@
-"""Command-line interface for the rd-path hard gate."""
+"""Command-line interface for the 0-to-1 hard gate."""
 
 from __future__ import annotations
 
@@ -237,7 +237,7 @@ def cmd_hook(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rd_gate",
-        description="Hard gate for the rd-path 0-to-1 workflow.",
+        description="Hard gate for the 0-to-1 workflow.",
     )
     parser.add_argument("--repo", default=".", help="Target repository root")
     parser.add_argument(
