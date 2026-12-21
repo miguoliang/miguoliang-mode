@@ -22,8 +22,6 @@
 
 `captures/personal-agent-habits.md` 是 personal-agent 开题到实现前的完整摘录，含通道设计等项目决定。
 
-`captures/personal-agent-push-gate.md` 是 personal-agent 仓库里另一份 `miguoliang-mode`：推送前跑规格条款检查。它依赖该项目的脚本，所以先作为项目工作流证据保存。跨项目的硬门禁用本仓库的 `rd_gate`。
-
 ## 以后怎么加
 
 1. 会话里纠正过 agent、或定下一条可复用的协作方式时，在 `captures/` 新增一条：原话、一句提炼、来源。
