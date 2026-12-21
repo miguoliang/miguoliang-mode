@@ -1,4 +1,4 @@
-"""Local hard-gate CLI for the rd-path workflow."""
+"""Local hard-gate CLI for the 0-to-1 workflow."""
 
 from .protocol import PROTOCOL_VERSION
 

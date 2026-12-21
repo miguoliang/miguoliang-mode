@@ -1,16 +1,16 @@
 ---
 name: miguoliang-mode
-description: "按 Mi Guoliang 的方式检查想法与方案。在提到 Mi Guoliang、调用 /miguoliang-mode，或要求按其风格工作时使用。"
+description: "按 Mi Guoliang 的方式检查想法与方案，并从 idea 做到产品。在提到 Mi Guoliang、调用 /miguoliang-mode 或 /rd-path、要求按其风格工作，或从零到一做产品时使用。"
 disable-model-invocation: true
 ---
 
 # Mi Guoliang 模式
 
-本模式覆盖想法检查，也覆盖下达实现任务。
+本模式覆盖想法检查、下达实现任务，以及从 idea 做到 RC 的五站研发主路径。
 
 站立协作习惯见 [habits.md](habits.md)。混检、改文档、实现、停手、推送这些规则以该文件为准。
 
-从 idea 做到产品时，走 [../rd-path/lock-flow.md](../rd-path/lock-flow.md)。顺序和各站说明以该文件为准。硬门禁以 [`rd_gate/README.md`](../../rd_gate/README.md) 为准。
+从 idea 做到产品时，走 [lock-flow.md](lock-flow.md)。顺序、三道人审门禁、各站输入输出以该文件为准。硬门禁 CLI、`state.json`、Git hook 见 [`rd_gate/README.md`](../../rd_gate/README.md)。按需战术（调研、原型、大决策地图、代码结构约定、难 bug、复盘、交接）见 [toolbox.md](toolbox.md)，不进主流程图。
 
 ## 适用范围
 
@@ -35,9 +35,9 @@ disable-model-invocation: true
 - 能查到的可验证事实由你自己查找，不拿去问人。
 - 双方确认已达成共同理解后再写文档、再行动。
 
-从 idea 做到产品时，话题下限清单和每题推荐答案见 `rd-path` 的 lock-flow。追问过程中若需要实际运行工作，优先使用本地 agent。本地机器不可用时再改用云端，并说明原因。
+从 idea 做到产品时，话题下限清单和每题推荐答案见 [lock-flow.md](lock-flow.md)。追问过程中若需要实际运行工作，优先使用本地 agent。本地机器不可用时再改用云端，并说明原因。
 
-共同理解确认后，若要把想法做成产品，按 `rd-path` 从三层设计继续往下走。
+共同理解确认后，若要把想法做成产品，按 [lock-flow.md](lock-flow.md) 从三层设计继续往下走。
 
 ## 下达实现任务
 

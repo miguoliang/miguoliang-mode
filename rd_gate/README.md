@@ -2,7 +2,7 @@
 
 本地硬门禁 CLI。纯 Python 3 标准库，无第三方依赖。在目标产品仓库里初始化 `state.json`，用文档哈希锁住人审门禁，用 Git hook 挡住实现阶段改三层设计文档。
 
-流程正文在 [`skills/rd-path/lock-flow.md`](../skills/rd-path/lock-flow.md)。字段合同在 [PROTOCOL.md](PROTOCOL.md)。
+流程正文在 [`skills/miguoliang-mode/lock-flow.md`](../skills/miguoliang-mode/lock-flow.md)。字段合同在 [PROTOCOL.md](PROTOCOL.md)。
 
 ## 在目标项目里用
 
