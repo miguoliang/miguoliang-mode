@@ -4,20 +4,18 @@
 
 项目里的产品决定不放这里。那些留在对应项目仓库。
 
+本仓库以 MIT 许可发布，见 [`LICENSE`](LICENSE)。
+
 ## 现在有什么
 
 | 路径 | 作用 |
 | --- | --- |
-| `skills/miguoliang-mode/` | 协作模式：想法检查、实现任务、站立习惯 |
-| `skills/rd-path/` | 研发铁律第一版：顺序、产出物合同、锁执行 |
-| `skills/rd-path/state.md` | 项目仓库 `.rd/state.json` 的格式 |
-| `skills/rd-path/scripts/rd_gate.py` | 进站、检查、确认的裁判脚本 |
-| `skills/rd-path/workflows/rd-design.js` | design 单站 Grok workflow |
-| `skills/rd-path/lock-flow.md` | 锁执行流程图 |
-| `captures/` | 从具体项目会话里摘下来的原话和提炼，作为证据 |
-| `AGENTS.md` | 给 agent 的入口指针 |
-
-`skills/rd-path/SKILL.md` 是第一版草稿。标了「暂定」的条目待改。
+| [`skills/miguoliang-mode/SKILL.md`](skills/miguoliang-mode/SKILL.md) | 协作模式：想法检查、下达实现任务 |
+| [`skills/miguoliang-mode/habits.md`](skills/miguoliang-mode/habits.md) | 站立习惯：混检、改文档、实现、停手、推送 |
+| [`skills/rd-path/lock-flow.md`](skills/rd-path/lock-flow.md) | 从 idea 到产品：设计、执行、验证、交付的流程图与各站说明 |
+| [`captures/`](captures/) | 从具体项目会话里摘下来的原话和提炼，作为证据 |
+| [`AGENTS.md`](AGENTS.md) | 给 agent 的入口指针 |
+| [`.cursor/skills`](.cursor/skills) | 指向 `skills/`，本仓库打开时 Cursor 能读到这些 skill |
 
 `captures/personal-agent-habits.md` 是 personal-agent 开题到实现前的完整摘录，含通道设计等项目决定。
 
@@ -32,4 +30,4 @@
 
 ## 在其他项目里用
 
-把本仓库的 skill 装到个人 skill 目录，其他项目才能读到。当前本机 `~/.cursor/skills/miguoliang-mode` 仍是旧副本，还没有链到这个仓库。确认仓库内容后，再换成指向这里的安装。
+把本仓库的 `skills/` 装到个人 skill 目录，或在目标项目里链到这里，其他项目才能读到。
