@@ -18,6 +18,7 @@ class CliTests(RepoTestCase):
         state = load_state(self.repo)
         self.assertEqual(state["stage"], "understanding")
         self.assertEqual(state["version"], PROTOCOL_VERSION)
+        self.assertEqual(state["config"]["test_command"], [])
         self.assertTrue((self.repo / "docs/rd/tickets").is_dir())
         self.assertTrue(state_path(self.repo).is_file())
 

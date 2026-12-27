@@ -2,7 +2,7 @@
 
 Version **1**. File path in a target repo: `.rd-gate/state.json`.
 
-外层编排器可以只读这份文件来开新的 agent 会话：看 `stage`、`current_ticket_id`、工单队列、三道门禁是否仍然有效。推进状态用 CLI 的 `advance` / `approve`，不要手改哈希字段。
+可以只读这份文件来看当前进度：`stage`、`current_ticket_id`、工单队列、三道门禁是否仍然有效。推进状态用 CLI 的 `advance` / `approve`，不要手改哈希字段。不要另加一层编排器。
 
 ## Schema
 
@@ -19,7 +19,7 @@ Version **1**. File path in a target repo: `.rd-gate/state.json`.
       "cross_check": "docs/rd/cross-check.md",
       "verification": "docs/rd/verification.md"
     },
-    "test_command": ["python3", "-c", "pass"],
+    "test_command": [],
     "main_branch": "main"
   },
   "tickets": [
@@ -53,6 +53,14 @@ Version **1**. File path in a target repo: `.rd-gate/state.json`.
 
 工单 `status`：`pending` | `in_progress` | `done`。
 
+`config.test_command` 必须是字符串数组。`init` 时为空。理解和设计可以还没有测试命令；从 `design` 进入 `implement` 之前必须配成这个项目真正的测试命令。下列情况视为未配置，拒绝进入实现：
+
+- 缺省或空数组 → `TEST_COMMAND_MISSING`
+- 不是字符串数组 → `TEST_COMMAND_INVALID`
+- 仍是 `["python3", "-c", "pass"]` 或 `["python", "-c", "pass"]` → `TEST_COMMAND_PLACEHOLDER`
+
+实现 / 验证 / 发布阶段会实际执行该命令。
+
 ## Gates and hashes
 
 | Gate | 人审门禁 | 绑定的文档 |
@@ -76,6 +84,8 @@ Version **1**. File path in a target repo: `.rd-gate/state.json`.
 
 事后任一绑定文档的内容哈希（或同时存在的 git blob 哈希）对不上，该门禁视为 `invalid`，必须重跑 `approve`。
 
+`approve` 无法分辨执行者是人还是 agent。人审是协作约定：agent 走到 `approve` 必须停手、给出状态摘要、等人明确确认。不要发明 PIN、TTY 或权限机制。
+
 ## Markers
 
 交叉混检文档须含一行：
@@ -89,6 +99,8 @@ RD_GATE_CROSS_CHECK: CLEAN
 ```
 RD_GATE_VERIFICATION: ZERO_DEFECT
 ```
+
+这两行记录自检结果，不是独立证明。脚本只核对此标记存在，不要求引用审查记录。
 
 ## Spec and ticket IDs
 

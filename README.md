@@ -40,6 +40,8 @@ python3 -m rd_gate init --repo /path/to/project
 python3 -m rd_gate install-hooks --repo /path/to/project
 ```
 
+`install-hooks` 把钩子写进可提交目录（`rd_gate/githooks/` 或 `.githooks/`）并设置 `git config core.hooksPath`。进入实现前把 `config.test_command` 配成项目真正的测试命令。
+
 命令说明见 [`rd_gate/README.md`](rd_gate/README.md)。本仓库根目录需在 `PYTHONPATH` 里，或把 `rd_gate/` 拷进目标仓库后在目标仓库根目录执行同样的命令。
 
 ## 测试

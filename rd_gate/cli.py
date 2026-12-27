@@ -215,12 +215,13 @@ def cmd_advance(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int
 def cmd_install_hooks(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
     repo = _repo(args)
     try:
-        written = install_hooks(repo)
+        written, hooks_path = install_hooks(repo)
     except ProtocolError as exc:
         stderr.write(f"{exc}\n")
         return EXIT_FAIL
     for path in written:
         stdout.write(f"installed {path}\n")
+    stdout.write(f"configured core.hooksPath={hooks_path}\n")
     return EXIT_OK
 
 
@@ -259,7 +260,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--json", action="store_true")
     p_status.set_defaults(func=cmd_status)
 
-    p_approve = sub.add_parser("approve", help="Record a human gate approval")
+    p_approve = sub.add_parser(
+        "approve",
+        help="Record a human gate approval (convention: a human must confirm first; the script cannot tell who ran it)",
+    )
     p_approve.add_argument("gate", choices=list(GATES))
     p_approve.add_argument("--approver")
     p_approve.set_defaults(func=cmd_approve)
@@ -271,7 +275,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_advance = sub.add_parser("advance", help="Advance stage or ticket if checks pass")
     p_advance.set_defaults(func=cmd_advance)
 
-    p_hooks = sub.add_parser("install-hooks", help="Install pre-commit and pre-push hooks")
+    p_hooks = sub.add_parser(
+        "install-hooks",
+        help="Install committed hook scripts and set git core.hooksPath",
+    )
     p_hooks.set_defaults(func=cmd_install_hooks)
 
     p_hook = sub.add_parser("hook", help="Internal git-hook entry")

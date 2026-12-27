@@ -9,6 +9,7 @@ from typing import Any
 from .protocol import (
     CROSS_CHECK_MARKER,
     LOCKED_DOC_KEYS,
+    PLACEHOLDER_TEST_COMMANDS,
     STATE_IGNORE_PREFIX,
     VERIFICATION_MARKER,
     coverage_errors,
@@ -71,12 +72,23 @@ def git_main_sync_errors(repo: Path, state: dict[str, Any]) -> list[str]:
     return errors
 
 
-def test_command_errors(repo: Path, state: dict[str, Any]) -> list[str]:
+def test_command_config_errors(state: dict[str, Any]) -> list[str]:
+    """Require a real project test command; do not run it."""
     command = state.get("config", {}).get("test_command")
     if not command:
         return ["TEST_COMMAND_MISSING"]
     if not isinstance(command, list) or not all(isinstance(part, str) for part in command):
         return ["TEST_COMMAND_INVALID"]
+    if command in PLACEHOLDER_TEST_COMMANDS:
+        return ["TEST_COMMAND_PLACEHOLDER"]
+    return []
+
+
+def test_command_errors(repo: Path, state: dict[str, Any]) -> list[str]:
+    config_errors = test_command_config_errors(state)
+    if config_errors:
+        return config_errors
+    command = state["config"]["test_command"]
     try:
         result = subprocess.run(
             command,
@@ -138,6 +150,7 @@ def check_advance(repo: Path, state: dict[str, Any]) -> list[str]:
             )
         )
         errors.extend(git_main_sync_errors(repo, state))
+        errors.extend(test_command_config_errors(state))
         status, gate_errors = gate_validity(repo, state, "design")
         if status != "valid":
             errors.extend(gate_errors)

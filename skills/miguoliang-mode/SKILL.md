@@ -1,12 +1,14 @@
 ---
 name: miguoliang-mode
-description: "按 Mi Guoliang 的方式检查想法与方案，并从 idea 做到产品。在提到 Mi Guoliang、调用 /miguoliang-mode 或 /rd-path、要求按其风格工作，或从零到一做产品时使用。"
+description: "按 Mi Guoliang 的方式检查想法与方案，并从 idea 做到产品。由显式调用 /miguoliang-mode 或 /rd-path 进入；或由项目规则（例如 AGENTS.md）要求读取本文件时进入。本 skill 不自动加载。"
 disable-model-invocation: true
 ---
 
 # Mi Guoliang 模式
 
 本模式覆盖想法检查、下达实现任务，以及从 idea 做到 RC 的五站研发主路径。
+
+进入方式：显式调用 `/miguoliang-mode` 或 `/rd-path`，或项目规则要求读取本文件。`disable-model-invocation: true`，不会因为提到 Mi Guoliang 或从 idea 做产品而自动加载。
 
 站立协作习惯见 [habits.md](habits.md)。混检、改文档、实现、停手、推送这些规则以该文件为准。
 
@@ -17,6 +19,10 @@ disable-model-invocation: true
 用户提出想法或设计方案时，执行下面的检查。
 
 已经说清楚的执行指令，按指令执行，不做这套检查。
+
+## 人审门禁
+
+从 idea 做到产品时有三道人审，约定见 [lock-flow.md](lock-flow.md)。走到需要 `rd_gate approve` 时，必须停手，输出一段简短状态摘要，等待人明确确认。本地脚本无法分辨 `approve` 是人跑的还是 agent 跑的；这是协作约定，不是身份校验。不要发明 PIN、TTY 或权限机制。
 
 ## 先按第一性原理判断
 
@@ -35,7 +41,7 @@ disable-model-invocation: true
 - 能查到的可验证事实由你自己查找，不拿去问人。
 - 双方确认已达成共同理解后再写文档、再行动。
 
-从 idea 做到产品时，话题下限清单和每题推荐答案见 [lock-flow.md](lock-flow.md)。追问过程中若需要实际运行工作，优先使用本地 agent。本地机器不可用时再改用云端，并说明原因。
+从 idea 做到产品时，话题覆盖清单和每题推荐答案见 [lock-flow.md](lock-flow.md)。十六项是覆盖清单，不是十六场必做的完整访谈。每项标 明确 / 不适用 / 未知 / 待决策。追问过程中若需要实际运行工作，优先使用本地 agent。本地机器不可用时再改用云端，并说明原因。
 
 共同理解确认后，若要把想法做成产品，按 [lock-flow.md](lock-flow.md) 从三层设计继续往下走。
 
