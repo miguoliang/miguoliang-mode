@@ -76,6 +76,10 @@ class StageProgressionTests(RepoTestCase):
 
         self.commit_all("clean marker")
         self.gate("approve", "design", "--approver", "mi")
+        _, out, err = self.gate("check", expect=1)
+        self.assertIn("TEST_COMMAND_MISSING", out + err)
+
+        self.configure_test_command()
         self.gate("check")
         self.gate("advance")
         self.assertEqual(load_state(self.repo)["stage"], "implement")
@@ -109,6 +113,32 @@ class StageProgressionTests(RepoTestCase):
         self.gate("approve", "design", "--approver", "mi")
         _, out, err = self.gate("check", expect=1)
         self.assertIn("GIT_NOT_SYNCED_MAIN", out + err)
+
+    def test_placeholder_test_command_blocks_implement(self) -> None:
+        self.reach_design()
+        self.write_min_docs()
+        self.commit_all("design")
+        self.gate("approve", "design", "--approver", "mi")
+        self.configure_test_command(["python3", "-c", "pass"])
+        _, out, err = self.gate("check", expect=1)
+        self.assertIn("TEST_COMMAND_PLACEHOLDER", out + err)
+        self.gate("advance", expect=1)
+        self.assertEqual(load_state(self.repo)["stage"], "design")
+
+    def test_understanding_proceeds_without_test_command(self) -> None:
+        self.gate("init")
+        self.write("docs/rd/understanding.md", "共同理解。\n")
+        self.gate("approve", "understanding", "--approver", "mi")
+        self.gate("advance")
+        state = load_state(self.repo)
+        self.assertEqual(state["stage"], "design")
+        self.assertEqual(state["config"]["test_command"], [])
+
+    def test_placeholder_still_blocked_during_implement(self) -> None:
+        self.reach_implement()
+        self.configure_test_command(["python3", "-c", "pass"])
+        _, out, err = self.gate("check", expect=1)
+        self.assertIn("TEST_COMMAND_PLACEHOLDER", out + err)
 
     def test_failing_tests_block_ticket_advance(self) -> None:
         self.reach_implement()

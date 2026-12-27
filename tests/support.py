@@ -11,6 +11,10 @@ from io import StringIO
 from pathlib import Path
 
 from rd_gate.cli import main
+from rd_gate.protocol import load_state, save_state
+
+PACKAGE_ROOT = Path(__file__).resolve().parent.parent
+REAL_TEST_COMMAND = ["python3", "-c", "print('ok')"]
 
 UNDERSTANDING = "# 共同理解\n\n最小产品：用户能完成主路径。\n"
 PRODUCT_DESIGN = "# 产品设计\n\n用户打开产品，沿主路径走完；失败时退回起点。\n"
@@ -57,6 +61,12 @@ class RepoTestCase(unittest.TestCase):
         merged.setdefault("GIT_AUTHOR_EMAIL", "test@example.com")
         merged.setdefault("GIT_COMMITTER_NAME", "Test")
         merged.setdefault("GIT_COMMITTER_EMAIL", "test@example.com")
+        existing_pythonpath = merged.get("PYTHONPATH", "")
+        merged["PYTHONPATH"] = (
+            f"{PACKAGE_ROOT}{os.pathsep}{existing_pythonpath}"
+            if existing_pythonpath
+            else str(PACKAGE_ROOT)
+        )
         if env:
             merged.update(env)
         result = subprocess.run(
@@ -83,6 +93,11 @@ class RepoTestCase(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-m", message)
 
+    def configure_test_command(self, command: list[str] | None = None) -> None:
+        state = load_state(self.repo)
+        state["config"]["test_command"] = list(command or REAL_TEST_COMMAND)
+        save_state(self.repo, state)
+
     def write_min_docs(self) -> None:
         self.write("docs/rd/understanding.md", UNDERSTANDING)
         self.write("docs/rd/product-design.md", PRODUCT_DESIGN)
@@ -102,6 +117,7 @@ class RepoTestCase(unittest.TestCase):
     def reach_implement(self) -> None:
         self.reach_design()
         self.write_min_docs()
+        self.configure_test_command()
         self.commit_all("three-layer design")
         self.gate("approve", "design", "--approver", "mi")
         self.gate("advance")

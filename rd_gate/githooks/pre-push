@@ -1,0 +1,8 @@
+#!/bin/sh
+# rd-gate-hook v1
+set -e
+REPO_ROOT=$(git rev-parse --show-toplevel)
+if [ -f "$REPO_ROOT/rd_gate/__main__.py" ]; then
+  exec python3 "$REPO_ROOT/rd_gate/__main__.py" --repo "$REPO_ROOT" hook pre-push
+fi
+exec python3 -m rd_gate --repo "$REPO_ROOT" hook pre-push

@@ -42,7 +42,11 @@ DEFAULT_DOCS = {
     "verification": "docs/rd/verification.md",
 }
 
-DEFAULT_TEST_COMMAND = ["python3", "-c", "pass"]
+DEFAULT_TEST_COMMAND: list[str] = []
+PLACEHOLDER_TEST_COMMANDS = (
+    ["python3", "-c", "pass"],
+    ["python", "-c", "pass"],
+)
 DEFAULT_MAIN_BRANCH = "main"
 
 SPEC_ID_RE = re.compile(r"\bSPEC-\d+\b")

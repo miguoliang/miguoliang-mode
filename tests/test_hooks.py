@@ -6,27 +6,39 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rd_gate.hooks import HOOK_MARKER, hook_path
+from rd_gate.hooks import HOOK_MARKER, TARGET_HOOKS_DIR, hook_path, package_githooks_dir
 from rd_gate.protocol import load_state, save_state
 
 from support import PRODUCT_DESIGN, RepoTestCase
 
 
 class HookTests(RepoTestCase):
+    def test_package_ships_committed_githooks(self) -> None:
+        for kind in ("pre-commit", "pre-push"):
+            path = package_githooks_dir() / kind
+            self.assertTrue(path.is_file(), path)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(HOOK_MARKER, text)
+            self.assertIn(f"hook {kind}", text)
+
     def test_install_hooks_writes_executable_scripts(self) -> None:
         self.init_git()
         _, out, _ = self.gate("install-hooks")
-        self.assertIn("installed .git/hooks/pre-commit", out)
-        self.assertIn("installed .git/hooks/pre-push", out)
+        self.assertIn(f"installed {TARGET_HOOKS_DIR}/pre-commit", out)
+        self.assertIn(f"installed {TARGET_HOOKS_DIR}/pre-push", out)
+        self.assertIn(f"configured core.hooksPath={TARGET_HOOKS_DIR}", out)
+        configured = self.git("config", "--get", "core.hooksPath").stdout.strip()
+        self.assertEqual(configured, TARGET_HOOKS_DIR)
         for kind in ("pre-commit", "pre-push"):
             path = hook_path(self.repo, kind)
             self.assertTrue(path.is_file())
             self.assertIn(HOOK_MARKER, path.read_text(encoding="utf-8"))
             self.assertTrue(os.access(path, os.X_OK))
+            self.assertFalse((self.repo / ".git" / "hooks" / kind).is_file())
 
     def test_install_hooks_backs_up_existing_hook(self) -> None:
         self.init_git()
-        existing = hook_path(self.repo, "pre-commit")
+        existing = self.repo / TARGET_HOOKS_DIR / "pre-commit"
         existing.parent.mkdir(parents=True, exist_ok=True)
         existing.write_text("#!/bin/sh\necho old\n", encoding="utf-8")
         self.gate("install-hooks")
@@ -34,6 +46,17 @@ class HookTests(RepoTestCase):
         self.assertTrue(backup.is_file())
         self.assertIn("echo old", backup.read_text(encoding="utf-8"))
         self.assertIn(HOOK_MARKER, existing.read_text(encoding="utf-8"))
+
+    def test_install_hooks_uses_vendored_rd_gate_githooks(self) -> None:
+        self.init_git()
+        (self.repo / "rd_gate").mkdir()
+        (self.repo / "rd_gate" / "__main__.py").write_text("# vendor marker\n", encoding="utf-8")
+        _, out, _ = self.gate("install-hooks")
+        self.assertIn("configured core.hooksPath=rd_gate/githooks", out)
+        self.assertIn("installed rd_gate/githooks/pre-commit", out)
+        configured = self.git("config", "--get", "core.hooksPath").stdout.strip()
+        self.assertEqual(configured, "rd_gate/githooks")
+        self.assertTrue((self.repo / "rd_gate" / "githooks" / "pre-commit").is_file())
 
     def test_pre_commit_blocks_locked_docs_during_implement(self) -> None:
         self.reach_implement()
